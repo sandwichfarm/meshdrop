@@ -14,16 +14,17 @@ Nostr is the control plane, not the only data path. MeshDrop should discover tru
 
 Proof beats labels. A toggle, badge, route descriptor, status response, or discovered peer is not enough. A claimed route is real only after transfer proof shows file bytes crossed that route and the receiver verified them.
 
-## Current Milestone: v0.17.0 Instance-Backed FIPS/Pollen ICE Bridge
+## Current Milestone: v0.18.0 FIPS-Native Discovery and WebRTC Transport
 
-**Goal:** allow trusted WOT-negotiated FIPS/Pollen routes to establish browser WebRTC with an instance-backed ICE bridge sourced from the selected MeshDrop instance, without requiring public federation advertisement or Nostr relay terminology.
+**Goal:** let two trusted MeshDrop nodes discover verified FIPS routes through normal encrypted Nostr negotiation and transfer browser bytes over a proven FIPS-backed WebRTC path without Clearnet fallback.
 
 **Target features:**
-- Expose instance-backed FIPS/Pollen ICE bridge descriptors through runtime capabilities.
-- Carry trusted ICE bridge descriptors inside encrypted WOT route metadata.
-- Use selected route metadata when creating bridge-constrained `RTCPeerConnection` config for FIPS/Pollen.
-- Keep discovery/signaling, ICE bridge, and FIPS stream/Pollen storage transfer labels separate.
-- Fail closed when a selected private overlay route has no usable instance ICE bridge descriptor.
+- Provide a reproducible two-node MeshDrop topology whose FIPS identities and HTTP endpoints are mutually reachable over FIPS IPv6.
+- Carry short-lived FIPS identity and ICE metadata through the normal signed, addressed, encrypted Nostr WebRTC route exchange instead of a separate public federation event.
+- Prove whether native browser ICE can use a host-visible FIPS tunnel; otherwise deploy one browser-reachable FIPS-backed TURN/TURNS gateway per node.
+- Bind route selection to relay-only FIPS ICE, short-lived credentials, explicit blocked reasons, and no silent Clearnet or alternate-route fallback.
+- Prove bidirectional two-browser file bytes with matching hashes, selected `relay/relay` candidates, and FIPS topology counter increases.
+- Ship Docker configuration, diagnostics, regression coverage, and an operator runbook for the exact tested topology.
 
 ## Requirements
 
@@ -40,26 +41,13 @@ Proof beats labels. A toggle, badge, route descriptor, status response, or disco
 
 ### Active
 
-- [x] Introduce a generic route adapter contract that answers: runtime availability, safe descriptor shape, data-plane behavior, encrypted send/receive primitive, and transfer proof.
-- [x] Fit FIPS into that adapter contract with a first-class data-plane path that transfers encrypted file bytes over FIPS and reports proof.
-- [x] Fit Pollen into that adapter contract with descriptor, upload/download or service substrate behavior, proof, and fail-closed fallback rules.
-- [x] Turn instance federation from discovery/signaling bridges into an encrypted file relay path under the same adapter contract.
-- [x] Show route attempts, choices, unavailable states, and privacy labels in the UI using proof-backed route status instead of optimistic transport badges.
-- [x] Make backend-free SPA artifacts fail closed for backend-only FIPS/Pollen/native routes while keeping pure-client routes available.
-- [x] Generalize instance relay so Pollen, FIPS, Tor, I2P, Loki, and future backend networks share descriptor, validation, and proof behavior instead of duplicating route contracts.
-- [x] Add Tor, I2P, and Loki route adapter capability surfaces that fail closed until a local instance/native runtime can prove dial support.
-- [x] Prove relay-only WebRTC transfer through a configured TURN path before labeling FIPS/Pollen overlay WebRTC as byte-carrying routes. Requirements: `docs/webrtc-overlay-transport-requirements.md`.
-- [x] Require route-specific topology evidence and add a fail-closed preflight before any FIPS/Pollen overlay WebRTC relay proof can pass. Blocker: https://github.com/sandwichfarm/meshdrop/issues/152.
-- [x] Use trusted FIPS/Pollen WOT route descriptors as instance-backed WebRTC ICE bridge config so Clearnet-disabled private routes can establish only through the selected instance bridge.
-- [x] Keep current FIPS/Pollen room descriptors working while the generic contract is introduced; Slice 1 must not rewrite live route selection.
-- [x] Document remaining blocked route/release/UAT work in live GitHub issues with acceptance evidence.
-- [x] Prove a Tor overlay stream route transfers bytes through a reproducible Dockerized `.onion` path, validates the payload hash, and emits proof with fallback disabled.
-- [x] Prove an I2P overlay stream route transfers bytes through a reproducible Dockerized `.b32.i2p` path, validates the payload hash, and emits proof with fallback disabled.
-- [x] Prove a Loki overlay stream route transfers bytes through a reproducible Dockerized `.loki` path, validates the payload hash, and emits proof with fallback disabled.
-- [ ] Make `ghcr.io/sandwichfarm/meshdrop` publicly readable, or otherwise prove anonymous GHCR manifest readback for the next `v0.*.*` release tag. Blocker: https://github.com/sandwichfarm/meshdrop/issues/156.
-- [ ] Run deployed StartOS and Umbrel node UAT with `npm run test:start9-deployed` and `npm run test:umbrel-deployed` against real installed services. Blocker: https://github.com/sandwichfarm/meshdrop/issues/157.
-- [ ] Run the signed iOS device-install harness on macOS hardware, then complete iOS device file-picker/share-sheet/native
-  transfer UAT. Blocker: https://github.com/sandwichfarm/meshdrop/issues/158.
+- [ ] Prove two independent MeshDrop nodes can join the same FIPS mesh and verify each other's MeshDrop HTTP identity over FIPS IPv6.
+- [ ] Replace the separate public FIPS federation dependency with trusted encrypted FIPS route identity in the normal Nostr WebRTC negotiation flow.
+- [ ] Reject untrusted, unsolicited, stale, mismatched, or unreachable FIPS route descriptors before joining a route or creating RTC state.
+- [ ] Decide native FIPS host ICE versus per-node FIPS-backed TURN from primary-source research and executable runtime experiments.
+- [ ] Establish relay-only WebRTC across FIPS with short-lived credentials, exact blocked reasons, and no Clearnet or alternate-route fallback.
+- [ ] Prove bidirectional browser file transfer with payload hash match, selected `relay/relay` ICE candidates, and FIPS topology byte counters.
+- [ ] Provide reproducible Docker topology, focused regressions, runtime diagnostics, and an operator runbook.
 
 ### Out of Scope
 
@@ -71,6 +59,10 @@ Proof beats labels. A toggle, badge, route descriptor, status response, or disco
 - Port scanning overlay networks — use explicit configured peers, runtime status, route descriptors, control APIs, and authenticated peer responses.
 - Marking backend-only transports as available in SPA/source artifacts — capability metadata must match the runtime.
 - Treating mobile UI exposure as native transport support — native support requires backend/runtime primitives and transfer proof.
+- Promoting arbitrary FIPS daemon peers into MeshDrop peers — MeshDrop endpoints require authenticated descriptor and endpoint verification.
+- Publishing private FIPS identity in unauthenticated public presence — identity stays in addressed encrypted route negotiation.
+- Calling ordinary public STUN or TURN traffic FIPS transport — route labels require FIPS-constrained topology proof.
+- Declaring success from signaling, ICE connection state, or daemon peer counts without verified file bytes and route counters.
 
 ## Context
 
@@ -126,5 +118,22 @@ Proof beats labels. A toggle, badge, route descriptor, status response, or disco
 | Dockerized i2pd proof uses a local zero-hop tunnel first | i2pd can provide a deterministic HTTP proxy/server tunnel smoke without depending on host I2P state; public I2P reachability and WebRTC remain separate future work | ✓ Good |
 | Dockerized Lokinet proof runs MeshDrop inside the Lokinet container | Lokinet configures a network interface and resolver, so the proof avoids mutating host networking while still proving `.loki` DNS and interface-routed bytes | ✓ Good |
 
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `$gsd-transition`):
+1. Requirements invalidated? -> Move to Out of Scope with reason
+2. Requirements validated? -> Move to Validated with phase reference
+3. New requirements emerged? -> Add to Active
+4. Decisions to log? -> Add to Key Decisions
+5. "What This Is" still accurate? -> Update if drifted
+
+**After each milestone** (via `$gsd-complete-milestone`):
+1. Full review of all sections
+2. Core Value check -> still the right priority?
+3. Audit Out of Scope -> reasons still valid?
+4. Update Context with current state
+
 ---
-*Last updated: 2026-07-08 completing Phase 21 Instance-Backed FIPS/Pollen ICE Bridge.*
+*Last updated: 2026-08-13 starting milestone v0.18.0 FIPS-Native Discovery and WebRTC Transport.*

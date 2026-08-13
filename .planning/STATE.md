@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v0.17.0
-milestone_name: Instance-Backed FIPS/Pollen ICE Bridge
-status: complete
-last_updated: "2026-07-09T18:22:49.450Z"
-last_activity: 2026-07-09
+milestone: v0.18.0
+milestone_name: FIPS-Native Discovery and WebRTC Transport
+status: planning
+last_updated: "2026-08-13T22:21:43.646Z"
+last_activity: 2026-08-13
 progress:
-  total_phases: 1
-  completed_phases: 1
-  total_plans: 1
-  completed_plans: 1
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # GSD State
@@ -199,7 +199,7 @@ None.
 
 ## Current Position
 
-Phase: 21 Instance-Backed FIPS/Pollen ICE Bridge
-Plan: `.planning/phases/21-instance-backed-fips-pollen-ice-bridge/21-01-PLAN.md`
-Status: Complete
-Last activity: 2026-07-08 — Instance ICE bridge descriptor slice verified; route setup proof avoids default Clearnet ICE config without claiming byte-transfer proof
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-08-13 — Milestone v0.18.0 started
