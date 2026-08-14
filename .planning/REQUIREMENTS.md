@@ -1,196 +1,144 @@
-# Requirements: MeshDrop v0.17.0 Instance-Backed FIPS/Pollen ICE Bridge
+# Requirements: MeshDrop v0.18.0 FIPS-Native Discovery and WebRTC Transport
 
-**Defined:** 2026-07-08
+**Defined:** 2026-08-13
 **Core Value:** Files must transfer between trusted peers over the route MeshDrop claims it selected, with encrypted bytes, receiver verification, and no silent fallback.
 
-## Validated Baseline
+## v0.18.0 Requirements
 
-- Nostr WebRTC, local WebRTC, Blossom, Hashtree, Pollen storage, Pollen instance relay, and FIPS stream paths have automated transfer proof in the appropriate runtime targets.
-- Runtime capability negotiation gates GUI controls by the current target's capabilities.
-- Route descriptor validation, adapter vocabulary, scoring reasons, route attempts, and proof-backed completion copy exist.
-- Backend-free SPA artifacts fail closed for backend-only FIPS/Pollen/native route claims while keeping pure-client Nostr WebRTC available.
-- Installed Android APKs already expose a loopback native backend for FIPS status and Pollen upload/download.
-- Pollen instance relay proves encrypted payload bytes through an object-store primitive and emits route proof.
-- FIPS stream proof proves encrypted payload bytes over the sender's FIPS mesh IPv6 address and emits route proof.
-- TURN relay proof proves browser WebRTC can be forced through a relay candidate before route-specific overlay WebRTC claims are allowed.
-- Tor/I2P/Loki runtime capability surfaces already fail closed unless configured with explicit overlay stream endpoints.
+Requirements for this milestone. Each requirement maps to exactly one roadmap phase.
 
-## v0.17.0 Requirements
+### Two-Node FIPS Topology
 
-### Instance-Backed FIPS/Pollen ICE Bridge
+- [ ] **FTOP-01**: Operator can start two independent MeshDrop nodes with distinct MeshDrop and FIPS identities on one reproducible FIPS mesh.
+- [ ] **FTOP-02**: Each node can reach the other node's `/fips/status` over the remote FIPS IPv6 address and verify the returned FIPS npub and IPv6 identity.
+- [ ] **FTOP-03**: Each node can reach the other node's `/.well-known/meshdrop-federation` endpoint over FIPS and verify that its MeshDrop profile agrees with `/fips/status`.
+- [ ] **FTOP-04**: MeshDrop keeps a connected FIPS daemon peer unselectable when it does not expose a verified MeshDrop endpoint.
+- [ ] **FTOP-05**: Topology readiness and baseline FIPS counters are captured deterministically for each named node without fixed sleeps.
 
-- [x] **IBR-01**: Server runtime capabilities expose FIPS/Pollen ICE bridge descriptors whose source is `instance` when the instance has route-scoped bridge config.
-- [x] **IBR-02**: Trusted WOT route descriptors can carry route-scoped `iceBridge` metadata, and route response normalization preserves it without requiring server-side public/trusted federation advertisement.
-- [x] **IBR-03**: With direct Clearnet disabled and no global TURN env vars, FIPS/Pollen route selection is allowed when trusted descriptor bridge config is present.
-- [x] **IBR-04**: With direct Clearnet disabled and no descriptor or global bridge config, FIPS/Pollen route selection fails closed with explicit unavailable status.
-- [x] **IBR-05**: Route UI/status copy distinguishes WOT discovery/signaling, instance ICE bridge, and FIPS stream/Pollen storage transfer.
-- [x] **IBR-06**: Executable smoke proves selected FIPS/Pollen route setup creates bridge-constrained `RTCPeerConnection` config from instance route metadata and avoids default Clearnet ICE config.
+### Private FIPS Route Discovery
 
-## v0.16.0 Requirements
+- [ ] **FDISC-01**: Public Nostr presence advertises only the existing minimal MeshDrop WebRTC capability and does not expose FIPS npub, IPv6, endpoints, grants, or credentials.
+- [ ] **FDISC-02**: A trusted peer can receive FIPS npub, normalized FIPS IPv6, MeshDrop endpoint, gateway profile, route-session binding, and expiry through the normal signed, addressed, encrypted Nostr route response.
+- [ ] **FDISC-03**: Two trusted peers can negotiate a FIPS route through normal WebRTC route request/response handling without publishing or consuming a separate public `fips-federation` discovery event.
+- [ ] **FDISC-04**: User Nostr identity and FIPS transport identity remain distinct and are cryptographically associated only for the addressed, short-lived route session.
+- [ ] **FDISC-05**: The receiving node verifies the advertised FIPS identity against its active daemon peer state, the remote FIPS status response, and the remote MeshDrop profile before authorizing the route.
+- [ ] **FDISC-06**: MeshDrop rejects missing, malformed, unsolicited, untrusted, expired, replayed, identity-mismatched, endpoint-mismatched, or unreachable FIPS route descriptors before joining a private route or creating RTC state.
 
-### Overlay Relay Proof Preflight
+### Route Grants and Credentials
 
-- [x] **OVR-PRE-01**: Generic `turn-relay` WebRTC route proof remains valid when WebRTC stats show selected ICE candidate type `relay`, but it cannot be relabeled as FIPS/Pollen/Tor/I2P/Loki without route-specific topology evidence.
-- [x] **OVR-PRE-02**: Overlay `webrtc-relay-ice` proofs for FIPS, Pollen, Tor, I2P, or Loki require topology evidence naming the same overlay and a non-empty `relayEndpoint`.
-- [x] **OVR-PRE-03**: A fail-closed preflight command validates route-specific relay ICE config plus matching topology evidence before runtime UAT and reports `provenTransfer=false` so preflight cannot be mistaken for byte proof.
-- [x] **OVR-PRE-04**: FIPS/Pollen route-specific WebRTC relay bytes remain blocked by issue #152 until a real overlay-reachable relay endpoint carries a browser transfer with selected `relay` candidates and no Clearnet fallback.
+- [ ] **FGRANT-01**: Successful FIPS descriptor verification creates an in-memory one-use grant bound to owner, peer, route session, descriptor digest, gateway, and expiry.
+- [ ] **FGRANT-02**: Route grants expire on use, timeout, or server restart and cannot authorize another peer, session, descriptor, node, or gateway.
+- [ ] **FGRANT-03**: A same-origin credential endpoint issues credentials only for a valid local route grant and rejects missing, expired, replayed, cross-peer, and cross-node requests.
+- [ ] **FGRANT-04**: MeshDrop mints short-lived coturn REST credentials whose TTL is shorter than the route descriptor TTL and whose username is opaque and attempt-bound.
+- [ ] **FGRANT-05**: Shared TURN secrets and issued credentials never appear in public runtime config, Nostr descriptors, browser bundles, image layers, status responses, proof receipts, or normal logs.
 
-## v0.15.0 Requirements
+### FIPS ICE Gateway
 
-### Loki Byte Transfer Proof
+- [ ] **FGATE-01**: A bounded native-host ICE experiment records whether an actual browser sharing a Linux FIPS interface gathers and selects the FIPS IPv6 without fabricated or rewritten candidates.
+- [ ] **FGATE-02**: The production Docker topology runs one digest-pinned coturn gateway per MeshDrop node with a defined browser-reachable listener and a separate relay allocation address bound to that node's FIPS IPv6.
+- [ ] **FGATE-03**: Each gateway shares the intended node/FIPS network namespace and cannot relay through the default Docker bridge, host public interface, or another node's FIPS identity.
+- [ ] **FGATE-04**: Gateway configuration defines trusted browser ingress, TLS or explicitly bounded test ingress, limited relay ports, quotas, and secret mounts without publishing relay authority broadly.
+- [ ] **FGATE-05**: A gateway preflight proves listener reachability, credential allocation, selected relay address, namespace routing, FIPS peer reachability, and counter observability, and rejects negative configuration variants.
+- [ ] **FGATE-06**: Runtime capabilities advertise FIPS WebRTC support only when the local route verifier, credential issuer, gateway, and topology preflight are all available.
 
-- [x] **LOKI-BYTE-01**: MeshDrop reuses the generic backend overlay stream upload/download primitive for configured Loki stream routes without changing Tor, I2P, FIPS, or Pollen behavior.
-- [x] **LOKI-BYTE-02**: Loki stream descriptors require a valid `.loki` endpoint, route type `loki`, primitive `loki-http-stream`, owner/session binding, expiry, byte limit metadata, and private/encrypted/fail-closed constraints.
-- [x] **LOKI-BYTE-03**: A runtime smoke starts a reproducible Dockerized Lokinet daemon path, transfers a proof payload through a generated `.loki` endpoint using plain Lokinet DNS resolution, validates byte counts and SHA-256, and rejects Clearnet fallback as success.
-- [x] **LOKI-BYTE-04**: Loki route proof names sender runtime, recipient runtime, route type, data-plane primitive, WebRTC flag, instance-relay flag, byte counts, hash match, fallback status, and topology evidence for the Lokinet route.
-- [x] **LOKI-BYTE-05**: Issue #151 can close after merge because Tor, I2P, and Loki all have reproducible route-specific daemon/proxy byte-transfer proof.
+### Fail-Closed Route Policy
 
-## v0.14.0 Requirements
+- [ ] **FPOL-01**: Selecting a forced FIPS route creates a fresh `RTCPeerConnection` configuration containing only the approved local FIPS TURN/TURNS service with `iceTransportPolicy: "relay"`.
+- [ ] **FPOL-02**: Forced FIPS routing excludes default STUN, public TURN, host, server-reflexive, peer-reflexive, direct Clearnet, WebSocket, Pollen, and alternate-route fallback.
+- [ ] **FPOL-03**: Discovery, identity, authorization, credential, gateway, allocation, ICE, and proof failures surface stable exact blocked reasons without optimistic availability.
+- [ ] **FPOL-04**: The encrypted `fips-http-stream` path remains a separately named explicit route and is never an invisible fallback for failed FIPS WebRTC.
+- [ ] **FPOL-05**: Existing non-FIPS routes retain their current behavior when the user has not forced FIPS or excluded their transport.
 
-### I2P Byte Transfer Proof
+### Bidirectional Runtime Proof
 
-- [x] **I2P-BYTE-01**: MeshDrop reuses the generic backend overlay stream upload/download primitive for configured I2P stream routes without changing Tor, FIPS, or Pollen behavior.
-- [x] **I2P-BYTE-02**: I2P stream descriptors require a valid `.b32.i2p` endpoint, route type `i2p`, primitive `i2p-http-stream`, owner/session binding, expiry, byte limit metadata, and private/encrypted/fail-closed constraints.
-- [x] **I2P-BYTE-03**: A runtime smoke starts a reproducible Dockerized i2pd HTTP proxy/server tunnel path, transfers a proof payload through the `.b32.i2p` endpoint, validates byte counts and SHA-256, and rejects Clearnet fallback as success.
-- [x] **I2P-BYTE-04**: I2P route proof names sender runtime, recipient runtime, route type, data-plane primitive, WebRTC flag, instance-relay flag, byte counts, hash match, fallback status, and topology evidence for the I2P route.
-- [x] **I2P-BYTE-05**: Loki stays unavailable/fail-closed with GitHub issue #151 still tracking future daemon/proxy byte-transfer proof.
+- [ ] **FPROOF-01**: An automated two-browser runtime smoke transfers a unique file from node A to node B and from node B to node A with exact sent/received byte counts and matching SHA-256 hashes.
+- [ ] **FPROOF-02**: Each transfer records a fresh selected ICE candidate pair with local and remote candidate types `relay` and correlates both candidates to the approved per-node gateway allocations.
+- [ ] **FPROOF-03**: Each transfer records positive attempt-scoped gateway allocation bytes and positive FIPS interface or daemon forwarding counter deltas on both nodes in the same bounded measurement window.
+- [ ] **FPROOF-04**: Each transfer proves fallback is false and rejects success when a public candidate, unapproved relay, stale selected pair, or non-FIPS path carried the bytes.
+- [ ] **FPROOF-05**: Each transfer emits a redacted proof receipt binding route session, descriptor/grant digest, gateway identities, selected pair, bytes, hashes, counters, and final verdict without private credentials.
+- [ ] **FPROOF-06**: Runtime readiness and completion are event-driven and preserve logs, browser stats, counter snapshots, and topology details on failure without timeout sleeps standing in for readiness.
 
-## v0.13.0 Requirements
+### Validation and Operations
 
-### Tor Byte Transfer Proof
-
-- [x] **TOR-BYTE-01**: MeshDrop exposes a generic backend overlay stream upload/download primitive that can serve short-lived encrypted payloads for configured overlay networks without changing FIPS/Pollen behavior.
-- [x] **TOR-BYTE-02**: Tor stream descriptors require a valid `.onion` endpoint, route type `tor`, primitive `tor-http-stream`, owner/session binding, expiry, byte limit metadata, and private/encrypted/fail-closed constraints.
-- [x] **TOR-BYTE-03**: A runtime smoke starts a reproducible Dockerized Tor hidden service/proxy path, transfers a proof payload through the onion endpoint, validates byte counts and SHA-256, and rejects Clearnet fallback as success.
-- [x] **TOR-BYTE-04**: Tor route proof names sender runtime, recipient runtime, route type, data-plane primitive, WebRTC flag, instance-relay flag, byte counts, hash match, fallback status, and topology evidence for the onion route.
-- [x] **TOR-BYTE-05**: I2P and Loki stay unavailable/fail-closed with GitHub issue #151 still tracking their future daemon/proxy byte-transfer proof.
-
-## v0.12.0 Requirements
-
-### Route Blocker Issue Tracking
-
-- [x] **BLOCKER-01**: MeshDrop records Tor/I2P/Loki byte-transfer proof as blocked on a reproducible local daemon/proxy dial surface, with GitHub issue acceptance criteria for future runtime proof: https://github.com/sandwichfarm/meshdrop/issues/151.
-- [x] **BLOCKER-02**: MeshDrop records FIPS/Pollen route-specific WebRTC relay proof as blocked on a relay endpoint reachable through the named overlay, with GitHub issue acceptance criteria for future topology proof: https://github.com/sandwichfarm/meshdrop/issues/152.
-- [x] **BLOCKER-03**: MeshDrop records GHCR anonymous release image readback as blocked until public package visibility or an explicit authenticated distribution contract is proven: https://github.com/sandwichfarm/meshdrop/issues/156.
-- [x] **BLOCKER-04**: MeshDrop records deployed StartOS and Umbrel node UAT as blocked until real installed services are available and pass deployed transfer harnesses: https://github.com/sandwichfarm/meshdrop/issues/157.
-- [x] **BLOCKER-05**: MeshDrop records signed iOS device install and share-transfer UAT as blocked until macOS signing hardware and a real device produce transfer proof: https://github.com/sandwichfarm/meshdrop/issues/158.
-
-## v0.8.0 Requirements
-
-### Generic Instance Relay
-
-- [x] **INST-GEN-01**: MeshDrop exposes a generic browser instance-relay protocol that builds v1 `transportShape=instance-relay` descriptors for any supported route type while enforcing owner pubkey, session ID, expiry, endpoint primitive, private/encrypted/fail-closed constraints, and `instanceRelay=true`.
-- [x] **INST-GEN-02**: Generic instance-relay proof seeds and final route proofs require sender runtime, recipient runtime, route type, data-plane primitive, byte counts, `webRtcUsed=false`, `instanceRelayed=true`, `hashMatched=true`, and `fallbackUsed=false`.
-- [x] **INST-GEN-03**: Generic instance-relay request validation rejects missing proof seed, missing owner/session binding, owner/session mismatch, expired descriptors, primitive mismatch, WebRTC byte-path claims, missing instance-relay flags, and fallback flags before any download/decrypt path can claim success.
-- [x] **INST-GEN-04**: The existing Pollen instance-relay flow uses the generic instance-relay protocol without changing its public metadata shape, ciphertext upload/download behavior, route proof fields, or focused/browser runtime proof.
-- [x] **INST-GEN-05**: ADRs document that this milestone generalizes relay descriptor/proof semantics only; it must not claim new FIPS/Tor/I2P/Loki byte-transfer support without route-specific runtime proof.
-
-## v0.10.0 Requirements
-
-### Overlay Network Adapters
-
-- [x] **ONA-01**: Runtime capabilities include Tor, I2P, and Loki transport entries that are unsupported by default and fail closed with explicit unavailable reasons.
-- [x] **ONA-02**: Server-side overlay adapter config normalizes Tor/I2P/Loki through one catalog instead of route-specific one-off code.
-- [x] **ONA-03**: Configured overlay adapters expose `transportShape=stream`, route-specific `*-http-stream` primitives, endpoint metadata, and max byte limits without changing existing FIPS/Pollen behavior.
-- [x] **ONA-04**: Backend-free SPA/source targets refuse backend-only Tor/I2P/Loki claims unless a future native/browser route surface proves support.
-- [x] **ONA-05**: Route descriptor/scoring tests cover Tor/I2P/Loki as ordinary private stream candidates and state that byte-transfer completion remains blocked until real local dial proof exists.
+- [ ] **FOPS-01**: Operator can start, stop, and inspect the exact two-node, two-gateway FIPS topology through named Docker Compose configuration without modifying the default single-node deployment.
+- [ ] **FOPS-02**: Operator can inspect redacted route, verifier, grant, gateway, allocation, and proof status without exposing FIPS private route identity or credential material.
+- [ ] **FOPS-03**: Operator runbook explains topology prerequisites, certificates, credentials, ports, readiness checks, normal logs, exact blocked reasons, runtime proof, and recovery steps.
+- [ ] **FOPS-04**: The invalid non-hex Pollen identity in `scripts/instance-ice-bridge-smoke.mjs` is corrected and the existing bridge smoke passes before the new FIPS proof is trusted.
+- [ ] **FOPS-05**: Focused descriptor, identity, expiry, replay, credential, gateway, policy, and proof tests pass together with `npm test`, Docker proof, browser E2E proof, diff checks, and required AI-slop scans.
 
 ## Future Requirements
 
-- **OVERLAY-WEBRTC-01**: Full browser byte-transfer proof should use the instance-backed ICE bridge route metadata added in Phase 21 plus deployed route-specific bridge endpoints to prove selected relay candidates, transferred bytes, and no Clearnet fallback. Tracked by https://github.com/sandwichfarm/meshdrop/issues/152.
+Deferred beyond v0.18.0. These do not map to the current roadmap.
 
-## v0.11.0 Requirements
+### FIPS Transport Optimization
 
-### TURN Relay Proof
-
-- [x] **TURN-01**: A local TURN/coturn smoke starts a relay endpoint and a MeshDrop target configured with TURN credentials through the existing RTC config surface.
-- [x] **TURN-02**: Relay-only WebRTC transfer proof verifies a browser-to-browser payload through `iceTransportPolicy=relay`, with WebRTC stats showing the selected candidate pair is `relay` and not host/srflx/prflx.
-- [x] **TURN-03**: The relay proof names sender runtime, recipient runtime, selected route type, data-plane primitive, `webRtcUsed=true`, `instanceRelayed=false`, bytes sent/received, hash match, and `fallbackUsed=false`.
-- [x] **TURN-04**: Runtime capability and route-selection tests keep FIPS/Pollen overlay WebRTC unavailable unless relay ICE config exists, and prevent fallback to excluded Clearnet when relay-only policy fails.
-- [x] **TURN-05**: ADR/docs state that TURN relay proof is the generic browser WebRTC relay prerequisite; FIPS/Pollen/Tor/I2P/Loki overlay labels remain unavailable until their configured relay path has route-specific proof.
-
-## v0.9.0 Requirements
-
-### FIPS Instance Relay
-
-- [x] **FIPS-IR-01**: FIPS builds generic `transportShape=instance-relay` descriptors for encrypted payload descriptors served from a validated FIPS mesh IPv6 base URL.
-- [x] **FIPS-IR-02**: Private FIPS transfer requests attach `fipsInstanceRelay` metadata with owner pubkey, session ID, data-plane primitive `fips-http-stream`, `webRtcUsed=false`, `instanceRelayed=true`, bytes sent, and fallback disabled.
-- [x] **FIPS-IR-03**: Recipient validation prefers `fipsInstanceRelay`, rejects owner/session/expiry/primitive/WebRTC/fallback/hash mismatches before success, and emits route proof with bytes received and hash match.
-- [x] **FIPS-IR-04**: Legacy requests containing only `fipsStream` remain accepted and continue to emit legacy FIPS stream proof with `instanceRelayed=false`.
-- [x] **FIPS-IR-05**: Focused tests, FIPS stream runtime smoke, broad tests, Docker smoke, and changed-code slop gate prove the slice before merge.
+- **FOPT-01**: A supported native-host FIPS ICE mode may replace TURN for runtimes where the actual browser owns and routes a FIPS interface and runtime proof validates a selected FIPS host pair.
+- **FOPT-02**: Automatic route ranking may prefer proven native FIPS ICE over the FIPS TURN gateway without weakening forced-route or fail-closed policy.
+- **FOPT-03**: Operator may export a redacted support bundle for a failed FIPS route attempt.
+- **FOPT-04**: The verified gateway, grant, and proof contract may be generalized to Pollen, Tor, I2P, and Loki after FIPS runtime proof is complete.
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
-| Public Lokinet reachability | This milestone proves a deterministic local Lokinet daemon/SNApp byte path; public network reachability has separate bootstrap and availability concerns. |
-| Loki WebRTC transport | This milestone proves non-WebRTC `loki-http-stream`; route-specific WebRTC needs relay-candidate proof like other overlays. |
-| FIPS instance-to-instance chunk relay | FIPS has direct FIPS stream proof; instance-to-instance relay is the next transport-specific slice. |
-| Native FSP daemon API | Current FIPS release exposes ordinary IPv6/TCP through `fips0`; native FSP remains future work. |
-| TURN overlay relay | Separate route type with different WebRTC proof needs. |
-| Generic route-engine replacement | Existing runtime config and route-attempt surfaces are enough for this contract slice. |
-| Public topology publication | Backend-only route availability must stay explicit, private, and proof-backed. |
+| Promote arbitrary FIPS daemon peers into MeshDrop peers | Daemon connectivity does not authenticate or prove a MeshDrop endpoint. |
+| Publish FIPS identity in unauthenticated public presence | FIPS identity and endpoints are private route metadata for trusted addressed peers. |
+| Inject advertised FIPS IPv6 as a manual browser ICE candidate | ICE candidates must be gathered from actual interfaces or TURN allocations. |
+| Relabel ordinary public STUN or TURN traffic as FIPS | Relay selection alone does not prove FIPS relay egress. |
+| Silent fallback to Clearnet, HTTP stream, Pollen, WebSocket, or another route | Forced private routing must fail closed and report the blocking gate. |
+| Success based only on signaling, connection state, daemon peer count, or global counters | Completion requires attempt-scoped browser bytes, hashes, selected-pair evidence, gateway bytes, and FIPS deltas. |
+| Generalize this implementation to every overlay | FIPS must establish the reusable proof contract before other overlays adopt it. |
 
 ## Traceability
 
+Roadmap creation maps every v0.18.0 requirement to exactly one phase.
+
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| IBR-01 | Phase 21 | Complete |
-| IBR-02 | Phase 21 | Complete |
-| IBR-03 | Phase 21 | Complete |
-| IBR-04 | Phase 21 | Complete |
-| IBR-05 | Phase 21 | Complete |
-| IBR-06 | Phase 21 | Complete |
-| OVR-PRE-01 | Phase 20 | Complete |
-| OVR-PRE-02 | Phase 20 | Complete |
-| OVR-PRE-03 | Phase 20 | Complete |
-| OVR-PRE-04 | Phase 20 | Complete |
-| LOKI-BYTE-01 | Phase 19 | Complete |
-| LOKI-BYTE-02 | Phase 19 | Complete |
-| LOKI-BYTE-03 | Phase 19 | Complete |
-| LOKI-BYTE-04 | Phase 19 | Complete |
-| LOKI-BYTE-05 | Phase 19 | Complete |
-| I2P-BYTE-01 | Phase 18 | Complete |
-| I2P-BYTE-02 | Phase 18 | Complete |
-| I2P-BYTE-03 | Phase 18 | Complete |
-| I2P-BYTE-04 | Phase 18 | Complete |
-| I2P-BYTE-05 | Phase 18 | Complete |
-| TOR-BYTE-01 | Phase 17 | Complete |
-| TOR-BYTE-02 | Phase 17 | Complete |
-| TOR-BYTE-03 | Phase 17 | Complete |
-| TOR-BYTE-04 | Phase 17 | Complete |
-| TOR-BYTE-05 | Phase 17 | Complete |
-| INST-GEN-01 | Phase 12 | Complete |
-| INST-GEN-02 | Phase 12 | Complete |
-| INST-GEN-03 | Phase 12 | Complete |
-| INST-GEN-04 | Phase 12 | Complete |
-| INST-GEN-05 | Phase 12 | Complete |
-| FIPS-IR-01 | Phase 13 | Complete |
-| FIPS-IR-02 | Phase 13 | Complete |
-| FIPS-IR-03 | Phase 13 | Complete |
-| FIPS-IR-04 | Phase 13 | Complete |
-| FIPS-IR-05 | Phase 13 | Complete |
-| ONA-01 | Phase 14 | Complete |
-| ONA-02 | Phase 14 | Complete |
-| ONA-03 | Phase 14 | Complete |
-| ONA-04 | Phase 14 | Complete |
-| ONA-05 | Phase 14 | Complete |
-| TURN-01 | Phase 15 | Complete |
-| TURN-02 | Phase 15 | Complete |
-| TURN-03 | Phase 15 | Complete |
-| TURN-04 | Phase 15 | Complete |
-| TURN-05 | Phase 15 | Complete |
-| BLOCKER-01 | Phase 16 | Complete |
-| BLOCKER-02 | Phase 16 | Complete |
-| BLOCKER-03 | Phase 16 | Complete |
-| BLOCKER-04 | Phase 16 | Complete |
-| BLOCKER-05 | Phase 16 | Complete |
+| FTOP-01 | Phase 22 | Pending |
+| FTOP-02 | Phase 22 | Pending |
+| FTOP-03 | Phase 22 | Pending |
+| FTOP-04 | Phase 22 | Pending |
+| FTOP-05 | Phase 22 | Pending |
+| FGATE-01 | Phase 22 | Pending |
+| FDISC-01 | Phase 23 | Pending |
+| FDISC-02 | Phase 23 | Pending |
+| FDISC-03 | Phase 23 | Pending |
+| FDISC-04 | Phase 23 | Pending |
+| FDISC-05 | Phase 23 | Pending |
+| FDISC-06 | Phase 23 | Pending |
+| FGRANT-01 | Phase 23 | Pending |
+| FGRANT-02 | Phase 23 | Pending |
+| FGRANT-03 | Phase 23 | Pending |
+| FGRANT-04 | Phase 23 | Pending |
+| FGRANT-05 | Phase 23 | Pending |
+| FGATE-02 | Phase 24 | Pending |
+| FGATE-03 | Phase 24 | Pending |
+| FGATE-04 | Phase 24 | Pending |
+| FGATE-05 | Phase 24 | Pending |
+| FGATE-06 | Phase 24 | Pending |
+| FPOL-01 | Phase 24 | Pending |
+| FPOL-02 | Phase 24 | Pending |
+| FPOL-03 | Phase 24 | Pending |
+| FPOL-04 | Phase 24 | Pending |
+| FPOL-05 | Phase 24 | Pending |
+| FPROOF-01 | Phase 25 | Pending |
+| FPROOF-02 | Phase 25 | Pending |
+| FPROOF-03 | Phase 25 | Pending |
+| FPROOF-04 | Phase 25 | Pending |
+| FPROOF-05 | Phase 25 | Pending |
+| FPROOF-06 | Phase 25 | Pending |
+| FOPS-01 | Phase 25 | Pending |
+| FOPS-02 | Phase 25 | Pending |
+| FOPS-03 | Phase 25 | Pending |
+| FOPS-04 | Phase 25 | Pending |
+| FOPS-05 | Phase 25 | Pending |
 
 **Coverage:**
-- v0.17.0 requirements: 6 total
-- Mapped to phases: 6
+- v0.18.0 requirements: 38 total
+- Mapped to phases: 38
 - Unmapped: 0
 
 ---
-*Requirements defined: 2026-07-08*
-*Last updated: 2026-07-08 completing Phase 21 Instance-Backed FIPS/Pollen ICE Bridge.*
+*Requirements defined: 2026-08-13*
+*Last updated: 2026-08-13 after milestone research*
