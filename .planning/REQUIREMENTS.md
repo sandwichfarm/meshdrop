@@ -95,11 +95,49 @@ Roadmap creation maps every v0.18.0 requirement to exactly one phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| FTOP-01 | Phase 22 | Pending |
+| FTOP-02 | Phase 22 | Pending |
+| FTOP-03 | Phase 22 | Pending |
+| FTOP-04 | Phase 22 | Pending |
+| FTOP-05 | Phase 22 | Pending |
+| FGATE-01 | Phase 22 | Pending |
+| FDISC-01 | Phase 23 | Pending |
+| FDISC-02 | Phase 23 | Pending |
+| FDISC-03 | Phase 23 | Pending |
+| FDISC-04 | Phase 23 | Pending |
+| FDISC-05 | Phase 23 | Pending |
+| FDISC-06 | Phase 23 | Pending |
+| FGRANT-01 | Phase 23 | Pending |
+| FGRANT-02 | Phase 23 | Pending |
+| FGRANT-03 | Phase 23 | Pending |
+| FGRANT-04 | Phase 23 | Pending |
+| FGRANT-05 | Phase 23 | Pending |
+| FGATE-02 | Phase 24 | Pending |
+| FGATE-03 | Phase 24 | Pending |
+| FGATE-04 | Phase 24 | Pending |
+| FGATE-05 | Phase 24 | Pending |
+| FGATE-06 | Phase 24 | Pending |
+| FPOL-01 | Phase 24 | Pending |
+| FPOL-02 | Phase 24 | Pending |
+| FPOL-03 | Phase 24 | Pending |
+| FPOL-04 | Phase 24 | Pending |
+| FPOL-05 | Phase 24 | Pending |
+| FPROOF-01 | Phase 25 | Pending |
+| FPROOF-02 | Phase 25 | Pending |
+| FPROOF-03 | Phase 25 | Pending |
+| FPROOF-04 | Phase 25 | Pending |
+| FPROOF-05 | Phase 25 | Pending |
+| FPROOF-06 | Phase 25 | Pending |
+| FOPS-01 | Phase 25 | Pending |
+| FOPS-02 | Phase 25 | Pending |
+| FOPS-03 | Phase 25 | Pending |
+| FOPS-04 | Phase 25 | Pending |
+| FOPS-05 | Phase 25 | Pending |
 
 **Coverage:**
 - v0.18.0 requirements: 38 total
-- Mapped to phases: 0
-- Unmapped: 38
+- Mapped to phases: 38
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-08-13*
